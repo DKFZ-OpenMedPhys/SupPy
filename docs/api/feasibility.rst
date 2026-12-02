@@ -20,6 +20,7 @@ Hyperslab algorithms :math:`(lb \leq Ax \leq ub)`
    BlockIterativeAMSHyperslab
    SequentialWeightedAMSHyperslab
    SARTHyperslab
+   DROPHyperslab
    LandweberHyperslab
    ExtrapolatedLandweberHyperslab
    ExtrapolatedSimultaneousProjectionHyperslab

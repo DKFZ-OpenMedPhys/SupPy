@@ -19,7 +19,18 @@ class Perturbation(ABC):
     """
     Abstract base class for perturbations applied to feasibility seeking
     algorithms.
+
+    Attributes
+    ----------
+    requires_function_reduction_proximity : bool
+        If True, the superiorization driver evaluates the proximity of the
+        perturbed iterate in every iteration and passes it to `post_step` as
+        ``last_proximity_function_reduction``, also when the intermediate
+        values are not stored. If False (default), that keyword argument is
+        only up to date when ``store_function_reduction=True``.
     """
+
+    requires_function_reduction_proximity = False
 
     @abstractmethod
     def perturbation_step(self, x: npt.NDArray) -> np.ndarray:
@@ -321,6 +332,8 @@ class AdaptiveStepGradientPerturbation(GradientPerturbation):
     ----------
     - [1] https://doi.org/10.1007/s11075-021-01229-z
     """
+
+    requires_function_reduction_proximity = True
 
     def __init__(
         self,

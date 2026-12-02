@@ -2,7 +2,7 @@ import pytest
 import numpy as np
 from suppy.feasibility import SequentialAMSHyperslab
 from suppy.superiorization import Superiorization
-from suppy.perturbations import PowerSeriesGradientPerturbation
+from suppy.perturbations import PowerSeriesGradientPerturbation, AdaptiveStepGradientPerturbation
 
 
 @pytest.fixture
@@ -479,3 +479,91 @@ def test_Superiorization_cupy_backend(get_full_variables):
     assert np.allclose(sup_cp.all_x, sup_np.all_x)
     assert np.allclose(sup_cp.all_function_values, sup_np.all_function_values)
     assert np.allclose(sup_cp.proximities, sup_np.proximities)
+
+
+# --------------------------------------------------------------------------- #
+# Proximity after the perturbation, as needed by the adaptive step size
+# (regression: with store_function_reduction=False, post_step used to receive the
+# stale proximity of the starting point, so func_level exploded and the
+# perturbations switched off after the first iterations)
+# --------------------------------------------------------------------------- #
+
+
+@pytest.fixture
+def get_inconsistent_landweber():
+    # inconsistent system, so the proximity never drops to zero and the level update
+    # of the adaptive step size depends on it in every iteration
+    from suppy.feasibility import AdaptiveStepLandweberHyperplane
+
+    A = np.array([[1.0, 1.0], [-1.0, 1.0], [1.0, 0.0], [0.0, 1.0]])
+    b = np.array([1.0, 0.5, 2.0, -1.0])
+    return lambda: AdaptiveStepLandweberHyperplane(A, b)
+
+
+# negative tolerances: the built-in stopping criteria never trigger, all max_iter run
+_NO_EARLY_STOP = dict(prox_tol=-1.0, del_prox_tol=-1.0, del_objective_tol=-1.0)
+
+
+class _RecordingAdaptivePerturbation(AdaptiveStepGradientPerturbation):
+    """Adaptive step size perturbation that records what post_step
+    receives.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.records = []
+
+    def post_step(self, x, *args, **kwargs):
+        self.records.append((x.copy(), kwargs["last_proximity_function_reduction"]))
+        super().post_step(x, *args, **kwargs)
+
+
+@pytest.mark.parametrize("store_function_reduction", [False, True])
+def test_adaptive_post_step_receives_proximity_of_perturbed_iterate(
+    get_inconsistent_landweber, store_function_reduction
+):
+    basic = get_inconsistent_landweber()
+    pert = _RecordingAdaptivePerturbation(
+        lambda x: x @ x, lambda x: 2 * x, func_level=0.5, epsilon=0.01
+    )
+    sup = Superiorization(basic, pert)
+    sup.solve(
+        np.array([5.0, -5.0]),
+        max_iter=10,
+        proximity_measures=[("p_norm", 2)],
+        store_function_reduction=store_function_reduction,
+        **_NO_EARLY_STOP,
+    )
+    assert len(pert.records) == 10
+    for x_perturbed, p_received in pert.records:
+        assert np.allclose(p_received, basic.proximity(x_perturbed, [("p_norm", 2)]))
+
+
+def test_adaptive_result_independent_of_store_function_reduction(get_inconsistent_landweber):
+    results = {}
+    for store in (False, True):
+        pert = AdaptiveStepGradientPerturbation(
+            lambda x: x @ x, lambda x: 2 * x, func_level=0.5, epsilon=0.01
+        )
+        sup = Superiorization(get_inconsistent_landweber(), pert)
+        x = sup.solve(
+            np.array([5.0, -5.0]),
+            max_iter=10,
+            proximity_measures=[("p_norm", 2)],
+            store_function_reduction=store,
+            **_NO_EARLY_STOP,
+        )
+        results[store] = (x, np.array(pert.func_levels))
+    assert np.allclose(results[False][0], results[True][0])
+    assert np.allclose(results[False][1], results[True][1])
+    # the level grows moderately and stays finite (it used to explode to inf)
+    assert np.all(np.isfinite(results[False][1]))
+
+
+def test_requires_function_reduction_proximity_flags():
+    assert AdaptiveStepGradientPerturbation(
+        lambda x: x @ x, lambda x: 2 * x
+    ).requires_function_reduction_proximity
+    assert not PowerSeriesGradientPerturbation(
+        lambda x: x @ x, lambda x: 2 * x
+    ).requires_function_reduction_proximity

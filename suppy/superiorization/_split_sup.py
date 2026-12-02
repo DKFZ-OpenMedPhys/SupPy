@@ -257,12 +257,16 @@ class SplitSuperiorization(FeasibilityPerturbation):
 
             y = self.target_perturbation_scheme.perturbation_step(y)
 
+            # proximity of the perturbed iterate, needed by the post steps (e.g. the adaptive
+            # step size) and stored below
+            p_perturbed = self.basic.proximity(x, proximity_measures)
+
             # post steps
             self.input_perturbation_scheme.post_step(
                 x,
                 last_proximity=self.proximities[-1][0],
                 last_proximity_basic=self.proximities_basic[-1][0],
-                last_proximity_function_reduction=self.proximities_function_reduction[-1][0],
+                last_proximity_function_reduction=p_perturbed[0],
                 last_function_value=self.all_function_values[-1][0],
                 last_function_value_basic=self.all_function_values_basic[-1][0],
             )
@@ -271,7 +275,7 @@ class SplitSuperiorization(FeasibilityPerturbation):
                 y,
                 last_proximity=self.proximities[-1][1],
                 last_proximity_basic=self.proximities_basic[-1][1],
-                last_proximity_function_reduction=self.proximities_function_reduction[-1][1],
+                last_proximity_function_reduction=p_perturbed[1],
                 last_function_value=self.all_function_values[-1][1],
                 last_function_value_basic=self.all_function_values_basic[-1][1],
             )
@@ -285,7 +289,7 @@ class SplitSuperiorization(FeasibilityPerturbation):
                     f_input_perturbed,
                     self.target_perturbation_scheme.func_value_after_step(y),
                 ],
-                p=self.basic.proximity(x, proximity_measures),
+                p=p_perturbed,
             )
 
             # perform basic step (copy kept since the basic step may change x in place)

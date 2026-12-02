@@ -89,3 +89,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a NaN error, consistent with the hyperslab variant
 - `SimultaneousART3plus`: element-wise negation (`not` replaced by `~`)
 - Several minor bugs in the code and tests
+
+## [Unreleased]
+
+### Added
+
+- `DROPHyperslab`: Diagonally Relaxed Orthogonal Projections (DROP) for hyperslabs
+  (`lb <= Ax <= ub`), with optional constraint weights; supports dense and sparse matrices
+- `Perturbation.requires_function_reduction_proximity`: perturbation schemes can request the
+  proximity of the perturbed iterate in `post_step`, independent of `store_function_reduction`
+
+### Fixed
+
+- `AdaptiveStepGradientPerturbation`: with `store_function_reduction=False` (the default),
+  `post_step` received the proximity of the starting point instead of the perturbed iterate,
+  so the level `func_level` grew without bound and the perturbations stopped after a few
+  iterations. The proximity of the perturbed iterate is now always evaluated for this scheme.
+- `SplitSuperiorization`: `post_step` received the proximity of the previous iteration's
+  perturbed iterate instead of the current one

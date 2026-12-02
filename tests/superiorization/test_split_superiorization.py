@@ -358,3 +358,28 @@ def test_SplitSuperiorization_cupy_backend(get_full_variables):
     assert np.allclose(sup_cp.all_x, sup_np.all_x)
     assert np.allclose(sup_cp.all_function_values, sup_np.all_function_values)
     assert np.allclose(sup_cp.proximities, sup_np.proximities)
+
+
+class _RecordingPerturbation(PowerSeriesGradientPerturbation):
+    """Records the iterate and the proximity that post_step receives."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.records = []
+
+    def post_step(self, x, *args, **kwargs):
+        self.records.append((x.copy(), kwargs["last_proximity_function_reduction"]))
+        super().post_step(x, *args, **kwargs)
+
+
+def test_SplitSuperiorization_post_step_receives_proximity_of_perturbed_iterate(
+    get_basic_algorithm_input, get_test_func, get_test_grad
+):
+    # regression: post_step used to receive the proximity of the previous iteration
+    pert = _RecordingPerturbation(get_test_func, get_test_grad)
+    sup = SplitSuperiorization(get_basic_algorithm_input, input_perturbation_scheme=pert)
+    sup.solve(np.array([3.0, -3.0]), max_iter=5, proximity_measures=[("p_norm", 2)])
+    assert len(pert.records) > 0
+    for x_perturbed, p_received in pert.records:
+        expected = get_basic_algorithm_input.proximity(x_perturbed, [("p_norm", 2)])[0]
+        assert np.allclose(p_received, expected)

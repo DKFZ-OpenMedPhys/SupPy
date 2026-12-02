@@ -132,7 +132,8 @@ class Superiorization(FeasibilityPerturbation):
             obtained right after the perturbation (function reduction) step. If False, this
             intermediate snapshot is skipped; only the basic (post feasibility-step) values are
             recorded each iteration. The stopping criterion is unaffected as it is based on the
-            basic iterates.
+            basic iterates. Perturbation schemes that need the proximity after the
+            perturbation (``requires_function_reduction_proximity``) receive it in either case.
         alternative_stopping_criterion : callable, optional
             Alternative stopping criterion
         alternative_stopping_criterion_initial_call : callable, optional
@@ -193,6 +194,13 @@ class Superiorization(FeasibilityPerturbation):
         t_current = time.time()
         t_init = t_current
 
+        # the proximity of the perturbed iterate is evaluated when it is stored or when the
+        # perturbation scheme needs it in `post_step` (e.g. the adaptive step size)
+        eval_p_perturbed = (
+            store_function_reduction
+            or self.perturbation_scheme.requires_function_reduction_proximity
+        )
+
         while self._k < max_iter and not stop:
             self.perturbation_scheme.pre_step(
                 x,
@@ -212,20 +220,24 @@ class Superiorization(FeasibilityPerturbation):
             f_perturbed = self.perturbation_scheme.func_value_after_step(
                 x, evaluate=store_function_reduction
             )
+            if eval_p_perturbed:
+                p_perturbed = self.basic.proximity(x, proximity_measures)
+            else:
+                p_perturbed = self.proximities_function_reduction[-1]
             if store_function_reduction:
                 self.storage(
                     x,
                     kind="function_reduction",
                     storage=storage and _should_store(self._k + 1),
                     f=f_perturbed,
-                    p=self.basic.proximity(x, proximity_measures),
+                    p=p_perturbed,
                 )
 
             self.perturbation_scheme.post_step(
                 x,
                 last_proximity=self.proximities[-1],
                 last_proximity_basic=self.proximities_basic[-1],
-                last_proximity_function_reduction=self.proximities_function_reduction[-1],
+                last_proximity_function_reduction=p_perturbed,
                 last_function_value=self.all_function_values[-1],
                 last_function_value_basic=self.all_function_values_basic[-1],
             )  # perform any post-step actions of the perturbation scheme

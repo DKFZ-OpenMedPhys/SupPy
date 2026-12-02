@@ -7,6 +7,7 @@ from ._bands._ams_algorithms import (
     StringAveragedAMSHyperslab,
     BlockIterativeAMSHyperslab,
     SARTHyperslab,
+    DROPHyperslab,
 )
 
 
@@ -91,4 +92,5 @@ __all__ = [
     "CQAlgorithm",
     "DROPHyperplane",
     "SARTHyperslab",
+    "DROPHyperslab",
 ]

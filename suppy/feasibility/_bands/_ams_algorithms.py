@@ -383,6 +383,113 @@ class SARTHyperslab(SimultaneousAMSHyperslab):
         return x
 
 
+class DROPHyperslab(SimultaneousAMSHyperslab):
+    r"""
+    Diagonally Relaxed Orthogonal Projections (DROP) algorithm for
+    hyperslabs :math:`lb \leq Ax \leq ub`.
+
+    Simultaneous projection in which the update of component :math:`j` is
+    scaled by :math:`1/s_j` instead of averaging over all constraints, where
+    :math:`s_j` is the number of nonzero entries in column :math:`j` of
+    :math:`A`:
+
+    .. math::
+
+        x_j^{k+1} = x_j^k + \frac{\lambda}{s_j} \sum_{i=1}^m w_i
+        \frac{(lb_i - \langle a^i, x^k \rangle)_+
+        - (\langle a^i, x^k \rangle - ub_i)_+}{\|a^i\|_2^2} a^i_j.
+
+    Components belonging to empty columns (:math:`s_j = 0`) are not updated.
+
+    Parameters
+    ----------
+    A : npt.NDArray or sparse.sparray
+        Matrix for linear systems
+    lb : npt.NDArray
+        The lower bounds for the hyperslab.
+    ub : npt.NDArray
+        The upper bounds for the hyperslab.
+    algorithmic_relaxation : npt.NDArray or float, optional
+        The relaxation parameter used by the algorithm, by default 1.0.
+    relaxation : float, optional
+        Outer relaxation parameter, applied to the entire solution of the iterate by default 1.0.
+    weights : None or List[float], optional
+        Positive weights :math:`w_i` of the constraints in the update step,
+        by default None (all weights 1). Unlike in
+        :class:`SimultaneousAMSHyperslab` they are not normalized to sum to 1
+        for the step; the normalized weights are used for the proximity.
+    proximity_flag : bool, optional
+        Flag to indicate if proximity calculations should be performed, by default True.
+
+    Attributes
+    ----------
+    step_weights : npt.NDArray
+        The (unnormalized) weights :math:`w_i` used in the update step.
+    weights : npt.NDArray
+        The weights normalized to sum to 1, used for the proximity.
+    inv_nnz_counts : npt.NDArray
+        :math:`1/s_j` for every column, 0 for empty columns.
+
+    References
+    ----------
+    - [1] https://epubs.siam.org/doi/10.1137/050639399
+    """
+
+    def __init__(
+        self,
+        A: npt.NDArray,
+        lb: npt.NDArray,
+        ub: npt.NDArray,
+        algorithmic_relaxation: npt.NDArray | float = 1.0,
+        relaxation: float = 1.0,
+        weights: None | List[float] = None,
+        proximity_flag: bool = True,
+    ):
+
+        super().__init__(A, lb, ub, algorithmic_relaxation, relaxation, None, proximity_flag)
+        xp = cp if self._use_gpu else np
+
+        if weights is None:
+            self.step_weights = xp.ones(self.A.shape[0])
+        else:
+            self.step_weights = xp.asarray(weights, dtype=float)
+            if self.step_weights.shape != (self.A.shape[0],):
+                raise ValueError("The number of weights must equal the number of constraints.")
+            self.weights = self.step_weights / self.step_weights.sum()
+
+        # number of nonzero entries per column (explicitly stored zeros are ignored)
+        if self.A.flag in ("scipy_sparse", "cupy_sparse"):
+            nnz_counts = xp.bincount(
+                self.A.A.indices,
+                weights=(self.A.A.data != 0).astype(float),
+                minlength=self.A.shape[1],
+            )
+        else:
+            nnz_counts = (self.A.A != 0).sum(axis=0).astype(float)
+
+        self.inv_nnz_counts = xp.where(
+            nnz_counts > 0, 1 / xp.where(nnz_counts > 0, nnz_counts, 1), 0
+        )
+
+    def _project(self, x: npt.NDArray) -> np.ndarray:
+        # DROP projection
+        xp = cp if self._use_gpu else np
+        (res_l, res_u) = self.bounds.residual(self.map(x))
+        # only the violated rows enter the update (determined once, one device sync)
+        idx = xp.flatnonzero((res_u < 0) | (res_l < 0))
+        # signed violation of these rows: < 0 above the upper bound, > 0 below the
+        # lower bound
+        res = xp.minimum(res_u[idx], 0) - xp.minimum(res_l[idx], 0)
+        if idx.size > 0:
+            x += (
+                self.algorithmic_relaxation
+                * self.inv_nnz_counts
+                * (self.step_weights[idx] * self.inverse_row_norm[idx] * res @ self.A[idx, :])
+            )
+
+        return x
+
+
 class BlockIterativeAMSHyperslab(HyperslabAlgorithm):
     """
     Block Iterative AMS Algorithm for hyperslabs.

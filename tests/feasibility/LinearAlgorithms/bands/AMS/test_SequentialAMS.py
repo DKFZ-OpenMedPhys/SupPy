@@ -659,10 +659,10 @@ def test_SequentialAMSHyperslab_cupy_backend(get_full_variables):
     x_cp = alg_cp.solve(cp.asarray([2.0, 2.0]), max_iter=100, storage=True)
 
     assert isinstance(x_cp, cp.ndarray)  # no silent device -> host transfer
-    assert np.allclose(cp.asnumpy(x_cp), x_np)
+    assert np.allclose(cp.asnumpy(x_cp), x_np, rtol=1e-10, atol=1e-12)
     # stored iterates are converted to host memory via .get()
     assert isinstance(alg_cp.all_x, np.ndarray)
-    assert np.allclose(alg_cp.all_x, alg_np.all_x)
+    assert np.allclose(alg_cp.all_x, alg_np.all_x, rtol=1e-10, atol=1e-12)
 
 
 # ---------------------------------------------------------------------------

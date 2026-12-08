@@ -246,4 +246,4 @@ def test_subgradientProjection_cupy_backend():
     subgrad_cp = SubgradientProjection(func, grad, level=3)
     x_cp = subgrad_cp.project(cp.asarray([1.0, 2.0, 3.0]))
     assert isinstance(x_cp, cp.ndarray)  # no silent device -> host transfer
-    assert np.allclose(cp.asnumpy(x_cp), x_np)
+    assert np.allclose(cp.asnumpy(x_cp), x_np, rtol=1e-10, atol=1e-12)

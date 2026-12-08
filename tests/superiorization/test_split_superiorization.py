@@ -352,12 +352,14 @@ def test_SplitSuperiorization_cupy_backend(get_full_variables):
     x_cp = sup_cp.solve(cp.asarray([2.0, 2.0]), max_iter=1, storage=True)
 
     assert isinstance(x_cp, cp.ndarray)  # no silent device -> host transfer
-    assert np.allclose(cp.asnumpy(x_cp), x_np)
+    assert np.allclose(cp.asnumpy(x_cp), x_np, rtol=1e-10, atol=1e-12)
     # storage/_post_step convert the histories to numpy via .get()
     assert isinstance(sup_cp.all_x, np.ndarray)
-    assert np.allclose(sup_cp.all_x, sup_np.all_x)
-    assert np.allclose(sup_cp.all_function_values, sup_np.all_function_values)
-    assert np.allclose(sup_cp.proximities, sup_np.proximities)
+    assert np.allclose(sup_cp.all_x, sup_np.all_x, rtol=1e-10, atol=1e-12)
+    assert np.allclose(
+        sup_cp.all_function_values, sup_np.all_function_values, rtol=1e-10, atol=1e-12
+    )
+    assert np.allclose(sup_cp.proximities, sup_np.proximities, rtol=1e-10, atol=1e-12)
 
 
 class _RecordingPerturbation(PowerSeriesGradientPerturbation):

@@ -473,12 +473,14 @@ def test_Superiorization_cupy_backend(get_full_variables):
     )
 
     assert isinstance(x_cp, cp.ndarray)  # no silent device -> host transfer
-    assert np.allclose(cp.asnumpy(x_cp), x_np)
+    assert np.allclose(cp.asnumpy(x_cp), x_np, rtol=1e-10, atol=1e-12)
     # _post_step converts every history to numpy via .get()
     assert isinstance(sup_cp.all_x, np.ndarray)
-    assert np.allclose(sup_cp.all_x, sup_np.all_x)
-    assert np.allclose(sup_cp.all_function_values, sup_np.all_function_values)
-    assert np.allclose(sup_cp.proximities, sup_np.proximities)
+    assert np.allclose(sup_cp.all_x, sup_np.all_x, rtol=1e-10, atol=1e-12)
+    assert np.allclose(
+        sup_cp.all_function_values, sup_np.all_function_values, rtol=1e-10, atol=1e-12
+    )
+    assert np.allclose(sup_cp.proximities, sup_np.proximities, rtol=1e-10, atol=1e-12)
 
 
 # --------------------------------------------------------------------------- #

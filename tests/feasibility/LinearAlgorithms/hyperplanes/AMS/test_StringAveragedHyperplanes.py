@@ -323,4 +323,4 @@ def test_StringAveragedKaczmarz_cupy_backend(get_full_variables):
     alg_cp = StringAveragedKaczmarz(cp.asarray(A), cp.asarray(b), strings=strings)
     x_cp = alg_cp.step(cp.asarray([2.0, 2.0]))
     assert isinstance(x_cp, cp.ndarray)  # no silent device -> host transfer
-    assert np.allclose(cp.asnumpy(x_cp), x_np)
+    assert np.allclose(cp.asnumpy(x_cp), x_np, rtol=1e-10, atol=1e-12)

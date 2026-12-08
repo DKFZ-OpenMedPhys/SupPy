@@ -402,7 +402,7 @@ def test_ProjectionMethod_cupy_backend():
         x_np = make_proj(make_balls(np)).project(np.array([2.0, 2.0]))
         x_cp = make_proj(make_balls(cp)).project(cp.asarray([2.0, 2.0]))
         assert isinstance(x_cp, cp.ndarray)  # no silent device -> host transfer
-        assert np.allclose(cp.asnumpy(x_cp), x_np)
+        assert np.allclose(cp.asnumpy(x_cp), x_np, rtol=1e-10, atol=1e-12)
 
 
 @pytest.mark.parametrize("measure", [("p_norm", 2), ("p_norm", 1), "max_norm"])
@@ -431,4 +431,4 @@ def test_weighted_proximity_cupy_backend(measure, weights):
         p_np = make_proj(make_balls(np)).proximity(np.array([5.0, 5.0]), [measure])
         p_cp = make_proj(make_balls(cp)).proximity(cp.asarray([5.0, 5.0]), [measure])
         assert isinstance(p_cp, cp.ndarray)  # no silent device -> host transfer
-        assert np.allclose(cp.asnumpy(p_cp), p_np)
+        assert np.allclose(cp.asnumpy(p_cp), p_np, rtol=1e-10, atol=1e-12)

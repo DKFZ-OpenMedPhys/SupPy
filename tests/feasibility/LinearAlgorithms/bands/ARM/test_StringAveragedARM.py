@@ -285,4 +285,4 @@ def test_StringAveragedARM_cupy_backend(get_ARM_variables_full):
     alg_cp = StringAveragedARM(cp.asarray(A), cp.asarray(lb), cp.asarray(ub), strings=strings)
     x_cp = alg_cp.step(cp.asarray([1.0, 1.0]))
     assert isinstance(x_cp, cp.ndarray)  # no silent device -> host transfer
-    assert np.allclose(cp.asnumpy(x_cp), x_np)
+    assert np.allclose(cp.asnumpy(x_cp), x_np, rtol=1e-10, atol=1e-12)

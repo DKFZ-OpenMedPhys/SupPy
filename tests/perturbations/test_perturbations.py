@@ -740,7 +740,7 @@ def test_perturbation_step_cupy_backend():
         res_np = make_pert().perturbation_step(x_np)
         res_cp = make_pert().perturbation_step(x_cp)
         assert isinstance(res_cp, cp.ndarray)  # no silent device -> host transfer
-        assert np.allclose(cp.asnumpy(res_cp), res_np)
+        assert np.allclose(cp.asnumpy(res_cp), res_np, rtol=1e-10, atol=1e-12)
 
 
 # ---------------------------------------------------------------------------

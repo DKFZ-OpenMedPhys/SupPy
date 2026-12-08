@@ -193,4 +193,4 @@ def test_DROPHyperslab_gpu_matches_cpu(use_sparse):
     cpu = DROPHyperslab(A, lb, ub).project(x.copy())
     A_gpu = csparse.csr_matrix(cp.asarray(A)) if use_sparse else cp.asarray(A)
     gpu = DROPHyperslab(A_gpu, cp.asarray(lb), cp.asarray(ub)).project(cp.asarray(x))
-    assert np.allclose(gpu.get(), cpu)
+    assert np.allclose(gpu.get(), cpu, rtol=1e-10, atol=1e-12)

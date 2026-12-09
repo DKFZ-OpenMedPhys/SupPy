@@ -27,6 +27,7 @@ Usage::
 
     python plot_runtime_memory.py                 # both cases
     python plot_runtime_memory.py --case seismic  # one of them
+This script was set up with the help of Claude Code.
 """
 
 from __future__ import annotations

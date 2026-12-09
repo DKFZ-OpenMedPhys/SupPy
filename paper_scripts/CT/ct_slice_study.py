@@ -15,6 +15,7 @@ Both arms always run the full ``--max-iter`` iterations.
 
 Results are written incrementally, one ``.npz`` per slice, and a completed
 slice is never recomputed unless ``--force`` is given.
+This script was set up with the help of Claude Code.
 """
 
 import argparse

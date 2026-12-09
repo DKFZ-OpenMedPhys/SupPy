@@ -23,6 +23,7 @@ Usage
 -----
     python seismic_reference_bounded_ls.py                  # both runs
     python seismic_reference_bounded_ls.py --cases noisy    # only one of them
+This script was set up with the help of Claude Code.
 """
 
 import argparse

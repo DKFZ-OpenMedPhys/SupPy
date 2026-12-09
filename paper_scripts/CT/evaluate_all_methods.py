@@ -24,6 +24,7 @@ Outputs
 -------
 ``results_comparison_metrics.csv``
     Per-slice relative error, PSNR and SSIM for every method.
+This script was set up with the help of Claude Code.
 """
 
 import argparse

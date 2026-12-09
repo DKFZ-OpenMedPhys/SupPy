@@ -46,6 +46,7 @@ an out-of-memory error, so a problem that does not fit still runs - an order of
 magnitude slower.  Runs whose estimated device footprint approaches the free VRAM
 are flagged ``vram_spill_risk`` and their measured free memory is recorded, but
 they are still executed and their results kept.
+This script was set up with the help of Claude Code.
 """
 
 from __future__ import annotations

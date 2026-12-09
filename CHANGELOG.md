@@ -90,7 +90,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SimultaneousART3plus`: element-wise negation (`not` replaced by `~`)
 - Several minor bugs in the code and tests
 
-## [Unreleased]
+## [0.5.1] - 2026-12-09
 
 ### Added
 
@@ -98,6 +98,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`lb <= Ax <= ub`), with optional constraint weights; supports dense and sparse matrices
 - `Perturbation.requires_function_reduction_proximity`: perturbation schemes can request the
   proximity of the perturbed iterate in `post_step`, independent of `store_function_reduction`
+
+### Changed
+
+- Tests: GPU/CPU consistency checks use tighter tolerances (`rtol=1e-10`, `atol=1e-12`
+  instead of the `np.allclose` defaults)
 
 ### Fixed
 

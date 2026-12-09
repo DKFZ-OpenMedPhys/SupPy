@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "dij_sweep_timing_study.py",
+    "--backend",
+    "cpu"
+  ],
+  "args": {
+    "backend": "cpu",
+    "data_dir": "dij_sweep",
+    "out_dir": "dij_timing_results_cpu",
+    "datasets": null,
+    "configs": [
+      "feasibility",
+      "sup_ps_0.70"
+    ],
+    "iters": 1000,
+    "repeats": 3,
+    "warmup_iters": 5,
+    "frac": null,
+    "threads": null,
+    "max_device_gb": null,
+    "max_host_gb": null,
+    "order": "nnz",
+    "seed": 0,
+    "dry_run": false,
+    "traceback": false
+  },
+  "python": "3.11.15 | packaged by conda-forge | (main, Jun 11 2026, 03:27:10) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "numpy": "2.4.6",
+  "threads_env": {
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null
+  }
+}

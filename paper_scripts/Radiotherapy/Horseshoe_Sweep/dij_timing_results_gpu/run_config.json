@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "dij_sweep_timing_study.py",
+    "--backend",
+    "gpu",
+    "--out-dir",
+    "dij_timing_results_gpu_v3"
+  ],
+  "args": {
+    "backend": "gpu",
+    "data_dir": "dij_sweep",
+    "out_dir": "dij_timing_results_gpu",
+    "datasets": null,
+    "configs": [
+      "feasibility",
+      "sup_ps_0.70"
+    ],
+    "iters": 1000,
+    "repeats": 3,
+    "warmup_iters": 5,
+    "frac": null,
+    "threads": null,
+    "max_device_gb": null,
+    "max_host_gb": null,
+    "order": "nnz",
+    "seed": 0,
+    "dry_run": false,
+    "traceback": false
+  },
+  "python": "3.11.10 | packaged by conda-forge | (main, Oct 16 2024, 01:17:14) [MSC v.1941 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "numpy": "2.3.2",
+  "threads_env": {
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "backend": "cpu",
+  "data_dir": "seismic_data",
+  "out_dir": "seismic_sweep_results_cpu",
+  "datasets": null,
+  "configs": [
+    "feasibility",
+    "sup_tv"
+  ],
+  "noise": "clean",
+  "iters": 1000,
+  "dummy_iters": 3,
+  "tv_impl": "fused",
+  "relaxation": 1.0,
+  "threads": null,
+  "store_traces": false,
+  "max_device_gb": null,
+  "max_host_gb": null,
+  "order": "nnz",
+  "seed": 0,
+  "dry_run": false
+}

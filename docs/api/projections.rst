@@ -32,6 +32,7 @@ BasicProjections
    BandProjection
    MaxDVHProjection
    MinDVHProjection
+   CustomProjection
 
 .. currentmodule:: suppy.projections._projections
 
@@ -70,3 +71,18 @@ Underlying base class for projection methods
    :toctree: generated/base_projection_methods/
 
    ProjectionMethod
+
+
+Subgradient projections
+--------------------------
+
+Approximate projections onto sublevel sets :math:`\{x : f(x) \leq \text{level}\}`
+of convex functions, computed with a single subgradient step.
+
+.. currentmodule:: suppy.projections
+
+.. autosummary::
+   :toctree: generated/SubgradientProjections/
+
+   SubgradientProjection
+   EUDProjection

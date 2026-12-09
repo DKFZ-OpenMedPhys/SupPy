@@ -9,8 +9,7 @@ api documentation
 ===================
 
 This is the documentation for suppy, a superiorization library for Python.
-In general, the library has two main modules: feasibility and superiorization.
-The feasibility and projection module contains algorithms and components for solving feasibility problems, while the superiorization module wraps the feasibility algorithms to create superiorization algorithms.
+The feasibility and projection modules contain algorithms and components for solving feasibility problems, the perturbations module provides the objective-reduction steps, and the superiorization module combines both into superiorization algorithms.
 
 
 It is divided into the following modules:
@@ -22,4 +21,5 @@ It is divided into the following modules:
    feasibility
    perturbations
    superiorization
+   optimization
    utils

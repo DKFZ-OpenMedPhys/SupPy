@@ -125,6 +125,8 @@ class SequentialAMSHyperslab(HyperslabAlgorithm):
 
 class SequentialWeightedAMSHyperslab(SequentialAMSHyperslab):
     """
+    Sequential AMS for hyperslabs with constraint weights and weight decay.
+
     Parameters
     ----------
     A : npt.NDArray or sparse.sparray

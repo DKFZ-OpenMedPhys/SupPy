@@ -32,6 +32,11 @@ Linear Mapping
    :show-inheritance:
 
 
+Dose-volume histograms
+-------------------------
+.. autofunction:: suppy.utils.calc_dvh
+
+
 Slice Plotting
 -------------------------
 .. autofunction:: suppy.utils.plot_slice

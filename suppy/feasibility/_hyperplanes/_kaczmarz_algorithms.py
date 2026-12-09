@@ -107,6 +107,8 @@ class KaczmarzMethod(HyperplaneAlgorithm):
 
 class SequentialWeightedKaczmarz(KaczmarzMethod):
     """
+    Sequential Kaczmarz method with constraint weights and weight decay.
+
     Parameters
     ----------
     A : npt.NDArray or sparse.sparray

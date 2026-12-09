@@ -12,6 +12,8 @@ Public perturbation strategies
    :toctree: generated/PublicPerturbations/
 
    PowerSeriesGradientPerturbation
+   AdaptiveStepGradientPerturbation
+   DummyPerturbation
 
 Experimental perturbation strategies
 ------------------------------------

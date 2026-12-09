@@ -110,6 +110,8 @@ class SequentialAMSHalfspace(HalfspaceAlgorithm):
 
 class SequentialWeightedAMSHalfspace(SequentialAMSHalfspace):
     """
+    Sequential AMS for halfspaces with constraint weights and weight decay.
+
     Parameters
     ----------
     A : npt.NDArray or sparse.sparray

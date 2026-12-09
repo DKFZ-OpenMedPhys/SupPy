@@ -30,12 +30,13 @@ Hyperslab algorithms :math:`(lb \leq Ax \leq ub)`
    FISTAHyperslab
 
 
-Hyperplane algorithms :math:`( Ax \leq b)`
+Hyperplane algorithms :math:`( Ax = b)`
 --------------------------------------------------
 .. autosummary::
    :toctree: generated/Hyperplane/
 
    KaczmarzMethod
+   SequentialWeightedKaczmarz
    SimultaneousKaczmarzMethod
    StringAveragedKaczmarz
    BlockIterativeKaczmarz
@@ -45,7 +46,7 @@ Hyperplane algorithms :math:`( Ax \leq b)`
    DROPHyperplane
 
 
-Halfspace algorithms :math:`( Ax = b)`
+Halfspace algorithms :math:`( Ax \leq b)`
 --------------------------------------------------
 
 .. autosummary::

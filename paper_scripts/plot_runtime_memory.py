@@ -344,7 +344,11 @@ def _figure(case: str, out_dir: str, suffix: str, large_fonts: bool) -> None:
         left.legend(fontsize=legend_size)
         right.legend(fontsize=legend_size)
 
-    fig.suptitle(spec["title"], fontsize=26 if large_fonts else 14)
+    if large_fonts:
+        # keep the large figure title clear of the panel titles
+        fig.suptitle(spec["title"], fontsize=26, y=1.04)
+    else:
+        fig.suptitle(spec["title"], fontsize=14)
     stem, ext = os.path.splitext(spec["out"])
     out_path = os.path.join(out_dir, f"{stem}{suffix}{ext}")
     fig.savefig(out_path, bbox_inches="tight", dpi=300)
